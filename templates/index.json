@@ -514,11 +514,11 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "text_yJNBP3": {
+            "text_FV8BV9": {
               "type": "text",
-              "name": "t:names.text",
+              "name": "t:names.heading",
               "settings": {
-                "text": "<p><strong>Top Gifts for Surfers</strong></p>",
+                "text": "<h2>TOP GIFTS FOR SURFERS</h2>",
                 "width": "fit-content",
                 "max_width": "normal",
                 "alignment": "left",
@@ -556,7 +556,7 @@
             }
           },
           "block_order": [
-            "text_yJNBP3",
+            "text_FV8BV9",
             "product_list_button_6whAN9"
           ]
         },
