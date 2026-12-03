@@ -17,8 +17,8 @@
           "name": "t:names.slide",
           "settings": {
             "media_type_1": "image",
-            "image_1": "shopify://shop_images/standard_duty_hanging_8.jpg",
-            "image_1_mobile": "shopify://shop_images/Screenshot_2026-10-30_121018.png",
+            "image_1": "shopify://shop_images/TRAVEL_READY_JUNE_2025_2880X1410_WEBSITE_5.jpg",
+            "image_1_mobile": "shopify://shop_images/TRAVEL_READY_JUNE_2025_4X5_A4_1.jpg",
             "content_direction": "column",
             "vertical_on_mobile": true,
             "horizontal_alignment": "flex-start",
@@ -81,7 +81,7 @@
                 "text_JketLa": {
                   "type": "text",
                   "settings": {
-                    "text": "<p><strong>DUTY RATED LEASHES </strong>⛓️</p>",
+                    "text": "<p><strong>2026 Surfers Gear Guide</strong></p>",
                     "width": "fit-content",
                     "max_width": "normal",
                     "alignment": "left",
@@ -107,7 +107,7 @@
                   "type": "text",
                   "name": "t:names.heading",
                   "settings": {
-                    "text": "<p>Get the right leash for the right waves</p>",
+                    "text": "<p>What do you buy a surfer? We've got it handled for you</p>",
                     "width": "fit-content",
                     "max_width": "normal",
                     "alignment": "left",
@@ -132,8 +132,8 @@
                 "button_tYW8Yz": {
                   "type": "button",
                   "settings": {
-                    "label": "SHOP NOW",
-                    "link": "shopify://collections/reliance-2-0",
+                    "label": "EXPLORE",
+                    "link": "shopify://blogs/news/2026-surfers-gift-guide",
                     "open_in_new_tab": true,
                     "style_class": "button-secondary",
                     "width": "fit-content",
