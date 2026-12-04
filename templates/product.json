@@ -190,9 +190,14 @@
             },
             "klaviyo_reviews_average_rating_9VVF3C": {
               "type": "shopify://apps/klaviyo-reviews/blocks/average-rating/db20e365-d984-4ac4-9655-e1588d951ca9",
+              "disabled": true,
               "settings": {
                 "product": "{{product}}"
               }
+            },
+            "judge_me_reviews_preview_badge_Jm4RtB": {
+              "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+              "settings": {}
             },
             "divider_VJhene": {
               "type": "_divider",
@@ -756,6 +761,7 @@
           "block_order": [
             "group_icgrde",
             "klaviyo_reviews_average_rating_9VVF3C",
+            "judge_me_reviews_preview_badge_Jm4RtB",
             "divider_VJhene",
             "variant_picker_cl_HHnpk6",
             "group_METRyz",
@@ -968,11 +974,17 @@
       "blocks": {
         "klaviyo_reviews_product_reviews_mNxNdm": {
           "type": "shopify://apps/klaviyo-reviews/blocks/product-reviews/db20e365-d984-4ac4-9655-e1588d951ca9",
+          "disabled": true,
+          "settings": {}
+        },
+        "judge_me_reviews_review_widget_Xp7KdN": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
           "settings": {}
         }
       },
       "block_order": [
-        "klaviyo_reviews_product_reviews_mNxNdm"
+        "klaviyo_reviews_product_reviews_mNxNdm",
+        "judge_me_reviews_review_widget_Xp7KdN"
       ],
       "settings": {
         "content_direction": "column",
