@@ -4,6 +4,57 @@ import { requestYieldCallback } from '@theme/utilities';
 import { ThemeEvents, VariantSelectedEvent, VariantUpdateEvent } from '@theme/events';
 import { updateSelectedOptionPillAnimation } from './variant-picker-utils.js';
 
+const REVIEWS_WIDGET_SELECTOR = '.jdgm-review-widget';
+const REVIEWS_DATA_SELECTOR = '.jdgm-review-widget-data-json';
+const MORPH_SKIP_ATTRIBUTES = ['data-skip-node-update', 'data-skip-subtree-update'];
+
+/**
+ * @param {Element} root - The element to search in.
+ * @returns {{ block: Element, productId: string | null, groupId: unknown, hasReviews: boolean } | null}
+ */
+function findReviewsBlock(root) {
+  const widget = root.querySelector(REVIEWS_WIDGET_SELECTOR);
+  const block = widget?.closest('.shopify-app-block');
+  if (!widget || !block) return null;
+
+  const data = block.querySelector(REVIEWS_DATA_SELECTOR);
+  let groupId = null;
+
+  try {
+    groupId = JSON.parse(data?.getAttribute('data-jdgm-json') ?? '{}').product_group_id ?? null;
+  } catch (error) {
+    groupId = null;
+  }
+
+  return { block, productId: widget.getAttribute('data-product-id'), groupId, hasReviews: Boolean(data) };
+}
+
+/**
+ * Keeps the mounted reviews widget in place when the incoming product shows the same reviews.
+ * @param {Element} main - The current main element.
+ * @param {Element} newMain - The incoming main element.
+ * @returns {boolean} False when the reviews differ and the page needs a full load.
+ */
+function keepReviewsWidgetOnMorph(main, newMain) {
+  const incoming = findReviewsBlock(newMain);
+  if (!incoming) return true;
+
+  const current = findReviewsBlock(main);
+  if (!current || current.block.id !== incoming.block.id) return false;
+
+  const sameProduct = current.productId !== null && current.productId === incoming.productId;
+  const sameGroup = current.groupId !== null && current.groupId === incoming.groupId;
+  const bothEmpty = !current.hasReviews && !incoming.hasReviews;
+  if (!sameProduct && !sameGroup && !bothEmpty) return false;
+
+  for (const attribute of MORPH_SKIP_ATTRIBUTES) {
+    current.block.setAttribute(attribute, '');
+    incoming.block.setAttribute(attribute, '');
+  }
+
+  return true;
+}
+
 /**
  * A custom element that manages a combined listing variant picker.
  * Displays each related product as a single variant option and handles navigation using morphing.
@@ -126,6 +177,11 @@ export default class VariantPickerCL extends Component {
           isDifferentProduct && newProductId && newProductId !== this.dataset.productId && productUrlBase
             ? { id: newProductId, url: productUrlBase }
             : undefined;
+
+        if (!keepReviewsWidgetOnMorph(main, newMain)) {
+          window.location.assign(productUrl);
+          return;
+        }
 
         // Morph the entire main content
         morph(main, newMain);
@@ -999,6 +1055,11 @@ export class VariantPickerCLDual extends Component {
           isDifferentProduct && newProductId && newProductId !== this.dataset.productId && productUrlBase
             ? { id: newProductId, url: productUrlBase }
             : undefined;
+
+        if (!keepReviewsWidgetOnMorph(main, newMain)) {
+          window.location.assign(productUrl);
+          return;
+        }
 
         // Morph the entire main content
         morph(main, newMain);
