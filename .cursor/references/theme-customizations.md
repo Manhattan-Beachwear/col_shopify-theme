@@ -586,7 +586,7 @@ Added December 2026 so Klaviyo can be cancelled on Creatures: product reviews mo
 ### Files Created
 
 - **`snippets/custom-back-in-stock-attentive.liquid`**: renders Attentive's Back in Stock Waitlist trigger (`#attn-waitlist-trigger`, `#attn-waitlist-eligibility`) and the product data the component reports to Attentive. Attentive's tag fills the trigger with its Notify me button when the selected variant is sold out.
-- **`assets/back-in-stock-attentive.js`**: `<back-in-stock-attentive>`. Reports the selected variant to Attentive after the variant picker has updated the page, and keeps `ShopifyAnalytics.meta` in step. Attentive looks its elements up by id, so when the quick add dialog renders a second copy, the copy in the open dialog takes the ids and gives them back to the page copy on close (`data-attn-parked-id` holds a parked id).
+- **`assets/back-in-stock-attentive.js`**: `<back-in-stock-attentive>`. Reports the selected variant to Attentive after the variant picker has updated the page, and keeps `ShopifyAnalytics.meta` in step. Attentive looks its elements up by id, so when the quick add dialog renders a second copy, the copy in the open dialog takes the ids and gives them back to the page copy on close (`data-attn-parked-id` holds a parked id). It also watches its own product data and reports the new product when quick add swaps one in without a variant update event, such as a color swatch inside the dialog.
 
 ### Files Modified (stock files: re-apply after a Horizon update)
 
@@ -600,12 +600,12 @@ Added December 2026 so Klaviyo can be cancelled on Creatures: product reviews mo
 ### Files Modified (custom files)
 
 - **`assets/variant-picker-cl.js`**: before the color switch morph, `keepReviewsWidgetOnMorph` marks the Judge.me review widget's app block with `data-skip-node-update` / `data-skip-subtree-update` when the new product shows the same reviews (same product, same Judge.me product group, or neither has reviews), so the mounted widget is kept. Otherwise the page does a normal navigation. Leftover debug `fetch` calls to `127.0.0.1` were removed.
-- **`assets/quick-add.js`**: leftover debug `fetch` calls to `127.0.0.1` and the debug console logging around them were removed.
+- **`assets/quick-add.js`**: leftover debug `fetch` calls to `127.0.0.1` and the debug console logging around them were removed. The phone layout rebuild (both `isMobileBreakpoint()` branches) also moves `<back-in-stock-attentive>` and its module script after the form, and `loadBackInStockModule()` imports `back-in-stock-attentive.js` when quick add brings the waitlist onto a page that has not loaded it (collection and search pages), because scripts in the fetched product page do not run when morphed in.
 - **`blocks/_header-split-menu.liquid`**: a stray `initialization` word in the inline script (a `ReferenceError` on every page) is a comment again, the "Tablet mode" console log is gone, and `checkTabletMode` no longer sets `disabled` again on an overflow list that already has it and is still `defer`.
 
 ### Known gaps
 
-- On phones, quick add rebuilds its content from the variant picker and `<product-form-component>` only (`assets/quick-add.js`, `isMobileBreakpoint()` branch), so the waitlist, which renders after the form, is not shown in quick add on phones.
+- Attentive builds the Notify me button only where it has a Back in Stock sign-up unit. At phone width it loads none, so the waitlist shows no button on phones until a mobile unit exists in Attentive.
 - Products not in a Judge.me product group do a full page navigation on color switch when their review data differs.
 
 ---

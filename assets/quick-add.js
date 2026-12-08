@@ -4,6 +4,18 @@ import { CartUpdateEvent, ThemeEvents } from '@theme/events';
 import { DialogComponent, DialogCloseEvent } from '@theme/dialog';
 import { mediaQueryLarge, isMobileBreakpoint, getIOSVersion } from '@theme/utilities';
 
+/**
+ * Loads the back in stock waitlist's module when quick add brings the waitlist onto a page that has not loaded it,
+ * such as a collection or search page. Scripts in the fetched product page do not run when they are morphed in.
+ * @param {Element} modalContent - The quick add modal content
+ */
+function loadBackInStockModule(modalContent) {
+  if (customElements.get('back-in-stock-attentive')) return;
+
+  const script = modalContent.querySelector('script[src*="back-in-stock-attentive"]');
+  if (script instanceof HTMLScriptElement && script.src) import(script.src);
+}
+
 export class QuickAddComponent extends Component {
   /** @type {AbortController | null} */
   #abortController = null;
@@ -236,11 +248,18 @@ export class QuickAddComponent extends Component {
       if (productFormComponent) {
         productGrid.appendChild(productFormComponent);
       }
+      // The back in stock waitlist and its script render after the form in the buy buttons block
+      for (const element of productGrid.querySelectorAll(
+        'back-in-stock-attentive, script[src*="back-in-stock-attentive"]'
+      )) {
+        productGrid.appendChild(element);
+      }
 
       productDetails?.remove();
     }
 
     morph(modalContent, productGrid);
+    loadBackInStockModule(modalContent);
 
     // CRITICAL: Sync variant selection FIRST, then update variant ID input
     // This ensures the variant picker is in the correct state before we update the form
@@ -392,10 +411,17 @@ export class QuickAddComponent extends Component {
         freshContent.appendChild(productHeader);
         if (variantPicker) freshContent.appendChild(variantPicker);
         if (productFormComponent) freshContent.appendChild(productFormComponent);
+        // The back in stock waitlist and its script render after the form in the buy buttons block
+        for (const element of freshContent.querySelectorAll(
+          'back-in-stock-attentive, script[src*="back-in-stock-attentive"]'
+        )) {
+          freshContent.appendChild(element);
+        }
         productDetails?.remove();
       }
 
       morph(modalContent, freshContent);
+      loadBackInStockModule(modalContent);
       try {
         this.#clModalCurrentUrl = new URL(productUrl, window.location.origin).pathname;
       } catch (e) {

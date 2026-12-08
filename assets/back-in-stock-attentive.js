@@ -30,11 +30,23 @@ class BackInStockAttentive extends Component {
   /** @type {string | null} */
   #variantId = null;
 
+  /** @type {string | null} */
+  #productId = null;
+
+  /**
+   * Quick add can swap in another product without a variant update event, for example when a color swatch loads a
+   * different product into the dialog. Watching the product data catches that.
+   */
+  #dataObserver = new MutationObserver(() => this.#handleDataChange());
+
   connectedCallback() {
     super.connectedCallback();
 
     this.#section = this.closest('.shopify-section, dialog');
     this.#section?.addEventListener(ThemeEvents.variantUpdate, this.#handleVariantUpdate);
+
+    this.#productId = this.#data ? String(this.#data.product.id) : null;
+    this.#dataObserver.observe(this, { childList: true, subtree: true, characterData: true });
 
     this.#dialogComponent = this.#findDialogComponent();
     if (this.#dialogComponent) {
@@ -53,6 +65,7 @@ class BackInStockAttentive extends Component {
     super.disconnectedCallback();
 
     this.#section?.removeEventListener(ThemeEvents.variantUpdate, this.#handleVariantUpdate);
+    this.#dataObserver.disconnect();
     this.#dialogComponent?.removeEventListener(DialogOpenEvent.eventName, this.#handleDialogOpen);
     this.#dialogComponent?.removeEventListener(DialogCloseEvent.eventName, this.#handleDialogClose);
   }
@@ -134,6 +147,21 @@ class BackInStockAttentive extends Component {
   };
 
   /**
+   * Reports the new product when the product data changes to another product while this trigger holds the ids.
+   */
+  #handleDataChange() {
+    const data = this.#data;
+    if (!data) return;
+
+    const productId = String(data.product.id);
+    if (productId === this.#productId) return;
+
+    this.#productId = productId;
+    this.#variantId = null;
+    if (this.querySelector('[id="attn-waitlist-trigger"]')) this.#reportProductView();
+  }
+
+  /**
    * Passes the selected variant on to Attentive after the variant picker has updated the page.
    * @param {VariantUpdateEvent} event - The variant update event.
    */
@@ -141,6 +169,7 @@ class BackInStockAttentive extends Component {
     const data = this.#data;
     if (!data || event.detail.data.productId !== String(data.product.id)) return;
 
+    this.#productId = String(data.product.id);
     this.#variantId = String(event.detail.resource?.id ?? data.selectedVariantId);
     this.#reportProductView();
   };
