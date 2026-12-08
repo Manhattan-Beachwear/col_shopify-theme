@@ -1,0 +1,85 @@
+{%- doc -%}
+  Renders Attentive's Back in Stock Waitlist trigger.
+  Attentive's tag shows the trigger and fills it with its Notify me button when the selected variant is sold out.
+
+  @param {object} product - The product object
+
+  @example
+  {% render 'custom-back-in-stock-attentive', product: product %}
+{%- enddoc -%}
+
+{%- if product != blank -%}
+  {%- assign selected_variant = product.selected_or_first_available_variant -%}
+
+  <back-in-stock-attentive class="back-in-stock-attentive">
+    <script
+      type="application/json"
+      data-product
+    >
+      {
+        "selectedVariantId": "{{ selected_variant.id }}",
+        "name": {{ product.title | json }},
+        "currency": {{ cart.currency.iso_code | json }},
+        "product": {
+          "id": {{ product.id }},
+          "gid": "gid://shopify/Product/{{ product.id }}",
+          "vendor": {{ product.vendor | json }},
+          "type": {{ product.type | json }},
+          "handle": {{ product.handle | json }},
+          "variants": [
+            {%- for variant in product.variants -%}
+              {
+                "id": {{ variant.id }},
+                "price": {{ variant.price }},
+                "name": {{ product.title | append: ' - ' | append: variant.title | json }},
+                "public_title": {{ variant.title | json }},
+                "sku": {{ variant.sku | json }}
+              }
+              {%- unless forloop.last -%},{%- endunless -%}
+            {%- endfor -%}
+          ]
+        }
+      }
+    </script>
+    <script id="attn-waitlist-eligibility" type="application/json">{
+      {%- liquid
+        for variant in product.variants
+          assign eligibility = 'false'
+          unless variant.available
+            assign eligibility = 'true'
+          endunless
+          assign entry = '"' | append: variant.id | append: '":' | append: eligibility
+          unless forloop.last
+            assign entry = entry | append: ','
+          endunless
+
+          echo entry
+        endfor
+      -%}
+    }</script>
+    <div
+      id="attn-waitlist-trigger"
+      class="back-in-stock-attentive__trigger"
+      style="display: none;"
+    ></div>
+  </back-in-stock-attentive>
+
+  <script
+    src="{{ 'back-in-stock-attentive.js' | asset_url }}"
+    type="module"
+  ></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .back-in-stock-attentive {
+    display: block;
+  }
+
+  .back-in-stock-attentive__trigger {
+    margin-block-start: var(--gap-sm);
+  }
+
+  .back-in-stock-attentive__trigger .button {
+    width: 100%;
+  }
+{% endstylesheet %}

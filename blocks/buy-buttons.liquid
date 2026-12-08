@@ -145,6 +145,10 @@
         </div>
       {%- endform -%}
     </product-form-component>
+
+    {%- if block_settings.back_in_stock_provider == 'attentive' -%}
+      {% render 'custom-back-in-stock-attentive', product: product %}
+    {%- endif -%}
   {%- else -%}
     <div class="product-form-buttons">
       <button
@@ -521,6 +525,22 @@
     {
       "type": "paragraph",
       "content": "t:content.gift_card_form_description"
+    },
+    {
+      "type": "select",
+      "id": "back_in_stock_provider",
+      "label": "Back in stock provider",
+      "options": [
+        {
+          "value": "klaviyo",
+          "label": "Klaviyo"
+        },
+        {
+          "value": "attentive",
+          "label": "Attentive"
+        }
+      ],
+      "default": "klaviyo"
     },
     {
       "type": "header",

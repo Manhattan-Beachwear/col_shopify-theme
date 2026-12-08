@@ -41,6 +41,24 @@ declare global {
 
   interface Window {
     Shopify: Shopify;
+    ShopifyAnalytics?: {
+      meta?: {
+        product?: { id: number };
+        selectedVariantId?: string;
+      };
+    };
+    attentive?: {
+      analytics?: {
+        productView(data: {
+          items: {
+            productId: string;
+            productVariantId: string;
+            name: string;
+            price: { value: string; currency: string };
+          }[];
+        }): void;
+      };
+    };
     inventories?: Record<string, Record<string, {
       quantity: number;
       policy: string;
