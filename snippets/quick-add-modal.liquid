@@ -212,6 +212,14 @@
     );
   }
 
+  /* CUSTOM EDIT: the scrolling picker clips the color legend's negative margin and the selected swatch's
+     outline on the left edge, so give them room there without moving the picker's content. */
+  .quick-add-modal__content .product-details variant-picker-cl,
+  .quick-add-modal__content .product-details variant-picker-cl-dual {
+    margin-inline-start: calc(-1 * (var(--focus-outline-offset) + var(--focus-outline-width)));
+    padding-inline-start: calc(var(--focus-outline-offset) + var(--focus-outline-width));
+  }
+
   .quick-add-modal__content .variant-option--swatches {
     padding-inline-start: var(--padding-2xs);
   }
