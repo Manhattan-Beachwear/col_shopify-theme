@@ -15,10 +15,8 @@ This document provides comprehensive documentation for all customizations made t
 | [Product Title Processing](#5-product-title-processing)               | Server-side title processing for combined listings          | `snippets/product-title-processed.liquid`                                                                                     | `snippets/text.liquid`                                                                                                                                                                  |
 | [Variant Picker Utilities](#6-variant-picker-utilities)               | Shared utilities for variant picker animations              | `assets/variant-picker-utils.js`                                                                                              | `assets/variant-picker-cl.js`                                                                                                                                                           |
 | [Size Sorting Utility](#7-size-sorting-utility)                       | Reusable size sorting for logical ascending order           | `snippets/util-size-sort.liquid`                                                                                              | `snippets/variant-combined-listing-picker.liquid`                                                                                                                                       |
-<<<<<<< HEAD
-=======
+| [Reviews, Back in Stock and Klaviyo Cleanup](#8-reviews-back-in-stock-and-klaviyo-cleanup) | Judge.me reviews, Attentive waitlist, Klaviyo removal | `assets/back-in-stock-attentive.js`, `snippets/custom-back-in-stock-attentive.liquid` | `blocks/buy-buttons.liquid`, `layout/theme.liquid`, `assets/variant-picker-cl.js`, `snippets/quick-add-modal.liquid`, `blocks/_header-split-menu.liquid`, `assets/quick-add.js`, `assets/global.d.ts`, product templates |
 | [Parent/Child Syncing Hooks](#theme-architecture-parentchild-syncing-hooks) | Protected hook pattern for store-specific scripts           | `snippets/store-custom-head.liquid`, `snippets/store-custom-body.liquid`                                                     | `layout/theme.liquid`                                                                                                                                                                   |
->>>>>>> 95bb8b2a5f1df74f9d6a378f3d6530a9096aa18e
 
 ---
 
@@ -569,6 +567,49 @@ Alphabetical sorting resulted in illogical ordering like "5 ft 10 in" appearing 
 
 ---
 
+## 8. Reviews, Back in Stock and Klaviyo Cleanup
+
+Added December 2026 so Klaviyo can be cancelled on Creatures: product reviews move to Judge.me, back in stock alerts move to Attentive, and the legacy Klaviyo scripts are removed.
+
+### App embeds and settings (theme editor, stored in `config/settings_data.json`)
+
+- **Judge.me** core app embed: on. The Judge.me star and review blocks render empty without it (`jdgmSettings is not defined`).
+- **Klaviyo onsite** app embed: off.
+- **Attentive Tag** app embed: on. The back in stock trigger needs it.
+- Make these changes in the theme editor only. Never write `settings_data.json` from code.
+
+### Template changes
+
+- `templates/product.json`, `templates/product.boardcovers.json`: the Klaviyo average rating and product reviews app blocks are hidden (`"disabled": true`, not deleted) and Judge.me preview badge and review widget app blocks sit next to them.
+- `templates/product.json`, `templates/product.boardcovers.json`, `templates/product.surfears.json`: the buy buttons block has `"back_in_stock_provider": "attentive"`.
+
+### Files Created
+
+- **`snippets/custom-back-in-stock-attentive.liquid`**: renders Attentive's Back in Stock Waitlist trigger (`#attn-waitlist-trigger`, `#attn-waitlist-eligibility`) and the product data the component reports to Attentive. Attentive's tag fills the trigger with its Notify me button when the selected variant is sold out.
+- **`assets/back-in-stock-attentive.js`**: `<back-in-stock-attentive>`. Reports the selected variant to Attentive after the variant picker has updated the page, and keeps `ShopifyAnalytics.meta` in step. Attentive looks its elements up by id, so when the quick add dialog renders a second copy, the copy in the open dialog takes the ids and gives them back to the page copy on close (`data-attn-parked-id` holds a parked id).
+
+### Files Modified (stock files: re-apply after a Horizon update)
+
+| File | Why | How to re-apply |
+| ---- | --- | --------------- |
+| `blocks/buy-buttons.liquid` | Per-template back in stock provider | Add the `back_in_stock_provider` select setting (options `klaviyo`, `attentive`, default `klaviyo`) to the schema, and after `</product-form-component>` render `custom-back-in-stock-attentive` when it is `attentive`. |
+| `layout/theme.liquid` | Klaviyo cleanup | Do not re-add the legacy `a.klaviyo.com/media/js/onsite/onsite.js` script or the Klaviyo button restyle / restock button MutationObserver under "Custom 3rd party scripts". |
+| `snippets/quick-add-modal.liquid` | The scrolling picker clipped the color legend and the selected swatch's outline | After the `.variant-picker, variant-picker-cl, variant-picker-cl-dual` rule, keep the `CUSTOM EDIT` rule that gives `variant-picker-cl` and `variant-picker-cl-dual` matching `padding-inline-start` and negative `margin-inline-start` of `var(--focus-outline-offset) + var(--focus-outline-width)`. |
+| `assets/global.d.ts` | Types for `window.ShopifyAnalytics` and `window.attentive` | Re-add the two optional `Window` properties. |
+
+### Files Modified (custom files)
+
+- **`assets/variant-picker-cl.js`**: before the color switch morph, `keepReviewsWidgetOnMorph` marks the Judge.me review widget's app block with `data-skip-node-update` / `data-skip-subtree-update` when the new product shows the same reviews (same product, same Judge.me product group, or neither has reviews), so the mounted widget is kept. Otherwise the page does a normal navigation. Leftover debug `fetch` calls to `127.0.0.1` were removed.
+- **`assets/quick-add.js`**: leftover debug `fetch` calls to `127.0.0.1` and the debug console logging around them were removed.
+- **`blocks/_header-split-menu.liquid`**: a stray `initialization` word in the inline script (a `ReferenceError` on every page) is a comment again, the "Tablet mode" console log is gone, and `checkTabletMode` no longer sets `disabled` again on an overflow list that already has it and is still `defer`.
+
+### Known gaps
+
+- On phones, quick add rebuilds its content from the variant picker and `<product-form-component>` only (`assets/quick-add.js`, `isMobileBreakpoint()` branch), so the waitlist, which renders after the form, is not shown in quick add on phones.
+- Products not in a Judge.me product group do a full page navigation on color switch when their review data differs.
+
+---
+
 ## Cross-References
 
 ### Related Customizations
@@ -628,8 +669,6 @@ Alphabetical sorting resulted in illogical ordering like "5 ft 10 in" appearing 
 
 ---
 
-<<<<<<< HEAD
-=======
 ## Theme Architecture: Parent/Child Syncing Hooks
 
 ### Purpose & Strategy
@@ -829,7 +868,6 @@ git config --global merge.ours.driver true
 
 ---
 
->>>>>>> 95bb8b2a5f1df74f9d6a378f3d6530a9096aa18e
 ## Version History
 
 - **2024-12-XX**: Initial documentation
@@ -840,3 +878,5 @@ git config --global merge.ours.driver true
   - Product Title Processing
   - Variant Picker Utilities
   - Size Sorting Utility
+- **2026-12-08**: Reviews, Back in Stock and Klaviyo Cleanup (section 8); resolved leftover merge conflict markers
+
