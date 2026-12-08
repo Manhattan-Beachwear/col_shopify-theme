@@ -259,12 +259,12 @@
           function checkTabletMode() {
             const isTablet = window.matchMedia('(min-width: 750px) and (max-width: 989px)').matches;
             const overflowLists = document.querySelectorAll('.split-header-menu overflow-list');
-            
-            console.log('Tablet mode:', isTablet, 'Found overflow-lists:', overflowLists.length);
-            
+
             overflowLists.forEach(list => {
               if (isTablet) {
-                list.setAttribute('disabled', 'true');
+                // Setting disabled again on a list that has not set itself up yet (still marked defer) changes
+                // nothing and throws in the list's reset. watchOverflowListInit runs this again once it has.
+                if (!list.hasAttribute('disabled') || !list.hasAttribute('defer')) list.setAttribute('disabled', 'true');
                 
                 const allItems = list.querySelectorAll('.menu-list__list-item');
                 allItems.forEach(item => {
@@ -323,7 +323,8 @@
               watchOverflowListInit();
             });
           }
-          initialization
+
+          // Check again once the overflow lists have finished their deferred initialization
           setTimeout(checkTabletMode, 100);
           setTimeout(checkTabletMode, 300);
           setTimeout(checkTabletMode, 500);
