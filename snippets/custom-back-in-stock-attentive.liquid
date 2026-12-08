@@ -82,4 +82,11 @@
   .back-in-stock-attentive__trigger .button {
     width: 100%;
   }
+
+  /* On phones, quick add lays the waitlist out in its grid next to the variant picker and form: span the full width like them */
+  @media screen and (max-width: 750px) {
+    .quick-add-modal__content > back-in-stock-attentive {
+      grid-column: 1 / -1;
+    }
+  }
 {% endstylesheet %}
