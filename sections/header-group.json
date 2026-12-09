@@ -18,7 +18,7 @@
           "type": "_announcement",
           "name": "t:names.announcement",
           "settings": {
-            "text": "<strong>DELAYED SHIPPING EXPECTED </strong>through 12/8 due to warehouse relocation",
+            "text": "<strong>DELAYED SHIPPING EXPECTED </strong>through 12/9 due to warehouse relocation",
             "link": "",
             "font": "var(--font-body--family)",
             "font_size": "0.75rem",
