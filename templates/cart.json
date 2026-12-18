@@ -235,7 +235,7 @@
               "settings": {
                 "show_second_image_on_hover": true,
                 "image_ratio": "adapt",
-                "media_fit": "cover",
+                "media_fit": "contain",
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
@@ -305,7 +305,7 @@
       },
       "name": "t:names.featured_collection",
       "settings": {
-        "collection": "new-may-2026",
+        "collection": "2026-gift-guide",
         "layout_type": "grid",
         "carousel_on_mobile": false,
         "max_products": 16,
