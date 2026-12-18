@@ -15,6 +15,7 @@
         "text_YcWVtk": {
           "type": "text",
           "name": "t:names.text",
+          "disabled": true,
           "settings": {
             "text": "<p><strong>Delayed shipping expected through 12/15</strong>. We are relocating warehouses; shipping will take 3-5 business days longer than usual.&nbsp;</p><p>Thank you for your patience.&nbsp;</p>",
             "width": "fit-content",
