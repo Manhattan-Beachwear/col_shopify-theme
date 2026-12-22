@@ -9,8 +9,40 @@
  */
 {
   "sections": {
-    "section_tdCdym": {
+    "section_8ajBpw": {
       "type": "section",
+      "blocks": {
+        "text_YcWVtk": {
+          "type": "text",
+          "name": "t:names.text",
+          "disabled": true,
+          "settings": {
+            "text": "<p><strong>Delayed shipping expected through 12/15</strong>. We are relocating warehouses; shipping will take 3-5 business days longer than usual.&nbsp;</p><p>Thank you for your patience.&nbsp;</p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "rte",
+            "font": "var(--font-body--family)",
+            "font_size": "",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "var(--color-foreground)",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "text_YcWVtk"
+      ],
       "name": "t:names.rich_text_section",
       "settings": {
         "content_direction": "column",
@@ -203,7 +235,7 @@
               "settings": {
                 "show_second_image_on_hover": true,
                 "image_ratio": "adapt",
-                "media_fit": "cover",
+                "media_fit": "contain",
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
@@ -273,7 +305,7 @@
       },
       "name": "t:names.featured_collection",
       "settings": {
-        "collection": "new-may-2026",
+        "collection": "2026-gift-guide",
         "layout_type": "grid",
         "carousel_on_mobile": false,
         "max_products": 16,
@@ -299,7 +331,7 @@
     }
   },
   "order": [
-    "section_tdCdym",
+    "section_8ajBpw",
     "cart-section",
     "product_list_NNFgcy"
   ]
